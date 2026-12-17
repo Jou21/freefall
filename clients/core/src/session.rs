@@ -700,6 +700,23 @@ impl<T: Transport> Client<T> {
         self.send(ev::CLIENT_STATE, &state)
     }
 
+    /// Map a coordinate in screenshot pixels to global screen points.
+    pub fn map_frame_point(&self, seq: Option<u32>, px: f64, py: f64) -> Option<(f64, f64)> {
+        let m = seq
+            .and_then(|s| self.frames.iter().rev().find(|(k, _)| *k == s).map(|(_, m)| *m))
+            .or_else(|| self.frames.back().map(|(_, m)| *m))?;
+        let [w, h] = m.frame;
+        if w == 0 || h == 0 {
+            return None;
+        }
+        let cx = px.clamp(0.0, (w - 1) as f64);
+        let cy = py.clamp(0.0, (h - 1) as f64);
+        Some((
+            m.region[0] + (cx + 0.5) * (m.region[2] / w as f64),
+            m.region[1] + (cy + 0.5) * (m.region[3] / h as f64),
+        ))
+    }
+
     /// The CLI prints these once at exit, after releasing input.
     pub fn refusal_hints(&self) -> impl Iterator<Item = String> + '_ {
         self.refusals.iter().map(|r| format!("{}: {}", r.cmd_id, r.hint))

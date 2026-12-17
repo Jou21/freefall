@@ -1,0 +1,12 @@
+[package]
+name = "freefall-windows-ui-core"
+description = "OS-neutral UI state, onboarding, disclosure, provider catalog, and safety logic for Freefall on Windows"
+version = "0.2.0"
+edition = "2024"
+rust-version = "1.85"
+license = "MIT"
+publish = false
+
+[dependencies]
+serde = { version = "=1.0.230", features = ["derive"] }
+serde_json = "=1.0.157"
